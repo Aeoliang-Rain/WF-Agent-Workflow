@@ -18,6 +18,6 @@ wf-agent-workflow share 把三分钟版分镜表和对白时间点发给配音
 
 把仓库中的 `wf-agent-workflow/` 复制到 Harness 的用户技能目录。Codex 可放在 `~/.agents/skills/wf-agent-workflow/`。然后将下面一段合并进 Harness **每次新聊天会读取**的用户指令。Codex 通常使用 `~/.codex/AGENTS.md`；若启用了自定义 Codex 主目录或全局指令覆盖文件，使用实际生效的文件。跨 Harness 接手时，每个工具均需能读取该 skill 和启动规则。
 
-> 在每个新聊天首次处理项目任务前，检查工作根目录直属的 `.wf_workspace/`。若存在，读取用户技能 `wf-agent-workflow/SKILL.md` 并以 `default` 身份执行。若用户明确发出 `wf-agent-workflow` 指令，按 skill 处理。当前聊天已有身份或已执行 `ignore` 时，沿用本聊天状态。未初始化的普通目录按常规方式工作。
+> 用户明确指定使用 `wf-agent-workflow`（包括直接点名或发出其指令）时，读取用户技能 `wf-agent-workflow/SKILL.md`。未指定时，新聊天只检查工作根目录直属的 `.wf_workspace/`：存在则以 `default` 启用，不存在则按普通模式工作。启用后先补齐项目目录，再开始任务。当前聊天沿用已选身份；执行 `ignore` 后按普通模式工作，直到用户显式执行 `init` 或开启新聊天。
 
 从旧版升级时，归档旧的 `agent-workspace` skill，让新版负责新任务。既有项目的 `Agents/` 资料仍可保留，是否迁移由项目使用者决定。
