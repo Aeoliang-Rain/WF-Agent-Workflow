@@ -10,6 +10,8 @@ wf-agent-workflow init 剪辑师
 wf-agent-workflow share 把三分钟版分镜表和对白时间点发给配音
 ```
 
+首次调用工作流时，Agent 会先建齐四个项目目录和当前身份的工作区，再处理任务。接手已有项目时也会先补齐缺少的目录。普通目录中的日常任务沿用常规方式。
+
 另一个聊天输入 `wf-agent-workflow init 配音`，然后输入 `wf-agent-workflow update` 读取交接。新聊天打开已初始化的目录时，默认身份是 `default`。输入 `wf-agent-workflow ignore` 可在本聊天退出。文件的具体读写边界、交付物同名处理和归档规则见 [SKILL.md](wf-agent-workflow/SKILL.md)。
 
 ## 安装与新聊天识别
