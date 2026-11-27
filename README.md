@@ -4,13 +4,6 @@
 
 ## 在聊天中使用
 
-可以在技能标签后面直接写 Agent 名字，下一行写任务。下面的调用会建立或接手 `.wf_workspace/Describe/`。
-
-```text
-$wf-agent-workflow Describe
-逐张描述图集，按文件名整理结果。
-```
-
 ```text
 wf-agent-workflow init 剪辑师
 把根目录的分镜表改成三分钟版，交付 Excel。
@@ -25,6 +18,6 @@ wf-agent-workflow share 把三分钟版分镜表和对白时间点发给配音
 
 把仓库中的 `wf-agent-workflow/` 复制到 Harness 的用户技能目录。Codex 可放在 `~/.agents/skills/wf-agent-workflow/`。然后将下面一段合并进 Harness **每次新聊天会读取**的用户指令。Codex 通常使用 `~/.codex/AGENTS.md`；若启用了自定义 Codex 主目录或全局指令覆盖文件，使用实际生效的文件。跨 Harness 接手时，每个工具均需能读取该 skill 和启动规则。
 
-> 用户明确调用 `wf-agent-workflow` 时，读取用户技能 `wf-agent-workflow/SKILL.md`。建目录前先按 skill 解析指令和名字；首行如 `$wf-agent-workflow Describe` 即以 `Describe` 为身份，后续行是任务。未给名字则沿用本聊天身份，无身份才用 `default`。未调用时，新聊天只在工作根目录直属的 `.wf_workspace/` 已存在时启用。启用后先补齐目录再开始任务。`ignore` 仅在本聊天生效，直到用户再次初始化（含具名简写）。
+> 用户明确指定使用 `wf-agent-workflow`（包括直接点名或发出其指令）时，读取用户技能 `wf-agent-workflow/SKILL.md`。未指定时，新聊天只检查工作根目录直属的 `.wf_workspace/`：存在则以 `default` 启用，不存在则按普通模式工作。启用后先补齐项目目录，再开始任务。当前聊天沿用已选身份；执行 `ignore` 后按普通模式工作，直到用户显式执行 `init` 或开启新聊天。
 
 从旧版升级时，归档旧的 `agent-workspace` skill，让新版负责新任务。既有项目的 `Agents/` 资料仍可保留，是否迁移由项目使用者决定。
