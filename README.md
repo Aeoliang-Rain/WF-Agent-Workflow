@@ -12,12 +12,12 @@ wf-agent-workflow share 把三分钟版分镜表和对白时间点发给配音
 
 首次调用工作流时，Agent 会先建齐四个项目目录和当前身份的工作区，再处理任务。接手已有项目时也会先补齐缺少的目录。普通目录中的日常任务沿用常规方式。
 
-另一个聊天输入 `wf-agent-workflow init 配音`，然后输入 `wf-agent-workflow update` 读取交接。新聊天打开已初始化的目录时，默认身份是 `default`。输入 `wf-agent-workflow ignore` 可在本聊天退出。文件的具体读写边界、交付物同名处理和归档规则见 [SKILL.md](wf-agent-workflow/SKILL.md)。
+另一个聊天可先输入 `wf-agent-workflow list` 查看当前项目里已有的 Agent（只读，不建目录；工作流已启用时也可直接输入 `list`），再输入 `wf-agent-workflow init 配音` 和 `wf-agent-workflow update` 读取交接。新聊天打开已初始化的目录时，默认身份是 `default`。输入 `wf-agent-workflow ignore` 可在本聊天退出。文件的具体读写边界、交付物同名处理和归档规则见 [SKILL.md](wf-agent-workflow/SKILL.md)。
 
 ## 安装与新聊天识别
 
 把仓库中的 `wf-agent-workflow/` 复制到 Harness 的用户技能目录。Codex 可放在 `~/.agents/skills/wf-agent-workflow/`。然后将下面一段合并进 Harness **每次新聊天会读取**的用户指令。Codex 通常使用 `~/.codex/AGENTS.md`；若启用了自定义 Codex 主目录或全局指令覆盖文件，使用实际生效的文件。跨 Harness 接手时，每个工具均需能读取该 skill 和启动规则。
 
-> 用户明确指定使用 `wf-agent-workflow`（包括直接点名或发出其指令）时，读取用户技能 `wf-agent-workflow/SKILL.md`。未指定时，新聊天只检查工作根目录直属的 `.wf_workspace/`：存在则以 `default` 启用，不存在则按普通模式工作。启用后先补齐项目目录，再开始任务。当前聊天沿用已选身份；执行 `ignore` 后按普通模式工作，直到用户显式执行 `init` 或开启新聊天。
+> 用户明确指定使用 `wf-agent-workflow`（包括直接点名或发出其指令）时，读取用户技能 `wf-agent-workflow/SKILL.md`。未指定时，新聊天只检查工作根目录直属的 `.wf_workspace/`：存在则以 `default` 启用，不存在则按普通模式工作。启用后先补齐项目目录，再开始任务（仅执行只读的 `list` 时不建目录）。当前聊天沿用已选身份；执行 `ignore` 后按普通模式工作，直到用户显式执行 `init` 或开启新聊天。
 
 从旧版升级时，归档旧的 `agent-workspace` skill，让新版负责新任务。既有项目的 `Agents/` 资料仍可保留，是否迁移由项目使用者决定。
