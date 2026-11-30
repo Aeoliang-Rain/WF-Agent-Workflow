@@ -14,6 +14,8 @@ wf-agent-workflow share 把三分钟版分镜表和对白时间点发给配音
 
 另一个聊天可先输入 `wf-agent-workflow list` 查看当前项目里已有的 Agent（只读，不建目录），再输入 `wf-agent-workflow init 配音` 和 `wf-agent-workflow update` 读取交接。新聊天打开已初始化的目录时，默认身份是 `default`。输入 `wf-agent-workflow ignore` 可在本聊天退出。文件的具体读写边界、交付物同名处理和归档规则见 [SKILL.md](wf-agent-workflow/SKILL.md)。
 
+输入 `wf-agent-workflow watch` 后，当前 Agent 可在本聊天中直接查阅同项目其他 Agent 的工作区。需要编辑时，先把文件复制到自己的工作区。新聊天需重新开启。
+
 ## 安装与新聊天识别
 
 把仓库中的 `wf-agent-workflow/` 复制到 Harness 的用户技能目录。Codex 可放在 `~/.agents/skills/wf-agent-workflow/`。然后将下面一段合并进 Harness **每次新聊天会读取**的用户指令。Codex 通常使用 `~/.codex/AGENTS.md`；若启用了自定义 Codex 主目录或全局指令覆盖文件，使用实际生效的文件。跨 Harness 接手时，每个工具均需能读取该 skill 和启动规则。
