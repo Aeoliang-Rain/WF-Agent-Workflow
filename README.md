@@ -16,10 +16,12 @@ wf-agent-workflow share 把三分钟版分镜表和对白时间点发给配音
 
 输入 `wf-agent-workflow watch` 后，当前 Agent 可在本聊天中直接查阅同项目其他 Agent 的工作区。需要编辑时，先把文件复制到自己的工作区。新聊天需重新开启。
 
+每个身份在自己的 `.memory/` 按聊天记日志，积累用户决定和修改教训。输入 `wf-agent-workflow sync` 后，已核对的决定和教训转存到 `.wf_share/.memory/`，日志留在本身份工作区。例：完成配音交接后，输入 `wf-agent-workflow save 配音交接` 保存流程；下次输入 `wf-agent-workflow load 配音交接` 即可沿用。省略 `save` 的名字时由 Agent 命名。输入 `wf-agent-workflow help` 可查看所有指令。
+
 ## 安装与新聊天识别
 
 把仓库中的 `wf-agent-workflow/` 复制到 Harness 的用户技能目录。Codex 可放在 `~/.agents/skills/wf-agent-workflow/`。然后将下面一段合并进 Harness **每次新聊天会读取**的用户指令。Codex 通常使用 `~/.codex/AGENTS.md`；若启用了自定义 Codex 主目录或全局指令覆盖文件，使用实际生效的文件。跨 Harness 接手时，每个工具均需能读取该 skill 和启动规则。
 
-> 用户明确指定使用 `wf-agent-workflow`（包括直接点名或发出其指令）时，读取用户技能 `wf-agent-workflow/SKILL.md`。未指定时，新聊天只检查工作根目录直属的 `.wf_workspace/`：存在则以 `default` 启用，不存在则按普通模式工作。启用后先补齐项目目录，再开始任务（仅执行只读的 `list` 时不建目录）。当前聊天沿用已选身份；执行 `ignore` 后按普通模式工作，直到用户显式执行 `init` 或开启新聊天。
+> 用户明确指定使用 `wf-agent-workflow`（包括直接点名或发出其指令）时，读取用户技能 `wf-agent-workflow/SKILL.md`。未指定时，新聊天只检查工作根目录直属的 `.wf_workspace/`：存在则以 `default` 启用，不存在则按普通模式工作。启用后先补齐项目目录，再开始任务（仅执行 `list`、`help` 或纠正命令用法时不建目录）。当前聊天沿用已选身份；执行 `ignore` 后按普通模式工作，直到用户显式执行 `init` 或开启新聊天。
 
 从旧版升级时，归档旧的 `agent-workspace` skill，让新版负责新任务。既有项目的 `Agents/` 资料仍可保留，是否迁移由项目使用者决定。
