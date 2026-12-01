@@ -16,7 +16,7 @@ wf-agent-workflow share 把三分钟版分镜表和对白时间点发给配音
 
 输入 `wf-agent-workflow watch` 后，当前 Agent 可在本聊天中直接查阅同项目其他 Agent 的工作区。需要编辑时，先把文件复制到自己的工作区。新聊天需重新开启。
 
-每个身份在自己的 `.memory/` 按聊天记日志，积累用户决定和修改教训。输入 `wf-agent-workflow sync` 后，已核对的决定和教训转存到 `.wf_share/.memory/`，日志留在本身份工作区。例：完成配音交接后，输入 `wf-agent-workflow save 配音交接` 保存流程；下次输入 `wf-agent-workflow load 配音交接` 即可沿用。省略 `save` 的名字时由 Agent 命名。输入 `wf-agent-workflow help` 可查看所有指令。
+每个身份在自己的 `.memory/` 按时间与会话记日志，按动态分类（一至两层）和固定类型整理用户决定，并积累修改教训。输入 `wf-agent-workflow sync` 后，已核对的决定和教训转存到 `.wf_share/.memory/`，日志留在本身份工作区。例：完成配音交接后，输入 `wf-agent-workflow save 配音交接` 保存流程；下次输入 `wf-agent-workflow load 配音交接` 即可沿用。省略 `save` 的名字时由 Agent 命名。输入 `wf-agent-workflow help` 可查看所有指令。
 
 工作流启用期间修改 Git 仓库时，Agent 先告知目标，在以工作流身份命名的本地分支上工作。例如 `wf-agent-workflow init 剪辑师` 对应本地分支 `剪辑师`。默认把改动放入 `.wf_share/.pull_request/`，由你指定谁来处理。要让当前 Agent 做完就合并，输入 `wf-agent-workflow merge`；要让另一个 Agent 合并某份交接，在它的聊天中输入 `wf-agent-workflow merge <交接编号>`。
 
