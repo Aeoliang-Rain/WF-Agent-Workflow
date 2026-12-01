@@ -41,7 +41,7 @@
   - **动态分类（目录层级）**：Agent 依项目主题自主维护**至少一层、最多两层**分类目录（不平铺在根层），分类过多时自动拆层整理。
   - **固定类型（文件名）**：统一命名为 `YYYYMMDD-HHmmss_<类型>_<简短标题>.md`，由技能固定 6 类：`scope`（目标与范围）、`rule`（规则与约束）、`design`（方案与选型）、`style`（风格与呈现）、`process`（流程与协作）、`exception`（特例与豁免）。
 - **修改教训（`mistake/`，私有与共享）**：小项目平铺、大项目自动按源目录层级镜像归档，修改文件前先按源路径核查避坑。
-- **显式同步与流程复用**：只有用户发出 `wf-agent-workflow sync` 才将本身份待同步的决定与教训写入共享记忆；`save` / `load` 单独管理共享可复用工作流程（`workflow/`）。
+- **私有 / 共享写入模式与流程复用**：新聊天默认处于 `separate` 模式，接下来的决定与教训仅写入本身份私有记忆；执行 `wf-agent-workflow together` 后，本聊天接下来的决定与教训直接写入项目共享记忆（不自动复制私有区既有记录），随时可用 `wf-agent-workflow separate` 切回。`log/` 始终保留在私有区，`save` / `load` 单独管理共享可复用工作流程（`workflow/`）。
 
 ### 5. 多 Agent Git 仓库协作
 启用工作流期间修改本地 Git 仓库时遵循 [仓库协作规则](wf-agent-workflow/references/git.md)：
@@ -75,7 +75,7 @@
 └── .wf_share/
     ├── <收件人>/<交接编号>/               # 定向交接包（message.md + files/）
     ├── @all/<交接编号>/                   # 广播交接包
-    ├── .memory/                           # 经 sync / save 写入的项目共享记忆
+    ├── .memory/                           # together / save 写入的项目共享记忆
     │   ├── decision/<分类>/
     │   ├── mistake/
     │   └── workflow/                      # save / load 管理的可复用流程
@@ -125,11 +125,14 @@ wf-agent-workflow init 配音
 wf-agent-workflow update
 ```
 
-### 记忆同步与流程复用
+### 记忆共享模式与流程复用
 
 ```text
-# 将本身份本轮积累的决定与修改教训同步至项目共享记忆
-wf-agent-workflow sync
+# 切换为共享写入模式：本聊天接下来的决定与教训直接写入 .wf_share/.memory/（不复制私有区既有记录）
+wf-agent-workflow together
+
+# 需要切回默认私有写入模式时
+wf-agent-workflow separate
 
 # 总结并保存本次对话中的工作流程，供后续聊天复用
 wf-agent-workflow save 配音交接
@@ -162,7 +165,7 @@ wf-agent-workflow ignore
 
 ## 聊天命令速查
 
-使用时在表中指令前加 `wf-agent-workflow`（例如 `wf-agent-workflow sync`）。尖括号 `<>` 表示必填，方括号 `[]` 表示可省略。
+使用时在表中指令前加 `wf-agent-workflow`（例如 `wf-agent-workflow together`）。尖括号 `<>` 表示必填，方括号 `[]` 表示可省略。
 
 | 指令（省略共同前缀） | 用途 |
 | --- | --- |
@@ -172,7 +175,8 @@ wf-agent-workflow ignore
 | `watch` | 本聊天可只读查阅其他 Agent 工作区 |
 | `share <内容和收件人>` | 向具名 Agent 或全体发送交接 |
 | `update` | 接收本人或全体的新交接 |
-| `sync` | 将本身份待同步的决定、教训及路径变更转存到共享记忆 |
+| `together` | 开启共享记忆写入模式：本聊天接下来的决定与教训直接写入共享记忆 |
+| `separate` | 切回默认私有记忆写入模式：本聊天接下来的决定与教训仅写入本身份私有记忆 |
 | `save [流程名]` | 从本次对话总结并保存用户要求的流程，省略名字时自动命名 |
 | `load <流程名>` | 载入已保存的流程，供当前聊天使用 |
 | `merge [交接编号]` | 开启本聊天的合并授权，或合并用户指定的一份本地交接 |
@@ -183,7 +187,7 @@ wf-agent-workflow ignore
 ## 仓库结构与详细规范
 
 - [`wf-agent-workflow/SKILL.md`](wf-agent-workflow/SKILL.md) — 工作流主规范（状态判定、目录边界、交付归档、共享收发、`list` 等）
-- [`wf-agent-workflow/references/memory.md`](wf-agent-workflow/references/memory.md) — 对话日志、决策分类与类型、教训布局、`sync` / `save` / `load` 细则
+- [`wf-agent-workflow/references/memory.md`](wf-agent-workflow/references/memory.md) — 对话日志、决策分类与类型、教训布局、`together` / `separate` 与 `save` / `load` 细则
 - [`wf-agent-workflow/references/git.md`](wf-agent-workflow/references/git.md) — 本地身份分支命名、仓库写锁、合并交接与自有远程 / fork 协作规范
 - [`CONTRIBUTING.md`](CONTRIBUTING.md) — 贡献指南与文档同步维护约定
 - [`LICENSE`](LICENSE) — MIT 开源协议
