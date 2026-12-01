@@ -1,29 +1,199 @@
 # WF Agent Workflow
 
-让 Agent 在日常资料目录里工作时保护原件，把草稿和临时文件留在自己的工作区，只把你指定的成果按单任务分文件夹放入 `.wf_output/` 展示（单文件也独立成夹，修订替换的旧版归入该子文件夹内的 `.archive/`）。不同工具或模型使用同一名字时可以接手工作。
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-## 在聊天中使用
+一套纯文件约定的跨工具、跨模型 AI Agent 协作工作流 Skill。只需在聊天中输入指令（无需安装终端命令或额外依赖），就能让多个 Agent 在同一日常资料目录或 Git 仓库中**保护原件、隔离草稿、规范交付、沉淀记忆、安全协作**。
+
+> **核心理念**：工作流身份由你起的名字决定（如 `剪辑师`、`Skill Maker`），与具体使用的模型或 Agent 客户端（Codex、Claude Code、Antigravity 等）无关；不同聊天、不同工具只要启用同一身份，就能直接接手工作。
+
+---
+
+## 解决什么问题
+
+- **保护原件，杜绝目录污染**：Agent 直接在日常工作目录改文档、跑脚本、解压缩，极易改动原件或留下满地临时文件。本工作流将原件默认为只读，所有草稿、缓存与中间产物隔离在各自私有工作区，仅把用户指定的最终成果输出到 `.wf_output/`。
+- **跨会话与跨工具无缝接手**：对话换了窗口或切换了模型/客户端后，记忆断层、重复踩坑。本工作流通过结构化的会话日志、分类决策与修改教训，把上下文沉淀在项目目录内。
+- **多 Agent 协作与交接可控**：不同角色之间通过 `.wf_share/` 显式收发带说明和附件的独立交接包，也可按需开启当前聊天的 `watch` 只读查阅，不串改彼此工作区。
+- **多 Agent 改同一 Git 仓库不打架**：通过按仓库独立加锁、以工作流具名身份建立本地分支、默认生成本地合并交接、显式 `merge` 才合入并推送、严守用户原有 Git 署名，避免分支冲突、误推送和署名污染。
+- **默认零侵入、随时可退出**：普通目录默认沿用常规方式；仅在显式调用或根目录已有 `.wf_workspace/` 时生效，且随时可发 `wf-agent-workflow ignore` 彻底退出本聊天的工作流。
+
+---
+
+## 核心能力
+
+### 1. 具名身份、原件保护与只读查阅
+- `wf-agent-workflow init <Agent 名>` 创建或接手对应工作区 `.wf_workspace/<Agent 名>/`；目录内已有 `.wf_workspace/` 且未指定名字时默认使用 `default`。
+- `wf-agent-workflow list` 只读盘点当前项目已有的 Agent 身份与共享收件人，不建目录、不改变聊天状态。
+- `wf-agent-workflow watch` 仅在当前聊天开启跨工作区只读权限，按需查阅其他身份文件，需要编辑时先复制到自己工作区。
+
+### 2. 单任务交付与旧版自动归档
+- 最终交付物统一按单任务放入 `.wf_output/<任务目录>/`（**单文件任务同样独立建夹**，不在 `.wf_output/` 根目录散放文件）。
+- 交付物始终为独立副本，用户取走后仍可从私有工作区继续修订。
+- 同任务修订覆盖或撤下旧件时，自动按时间戳归档至 `.wf_output/<任务目录>/.archive/<年月日_时分秒>/`，多 Agent 并发发布通过 `.wf_output/.publish-lock/` 串行化保护。
+
+### 3. 共享交接与广播
+- `wf-agent-workflow share` 向具名 Agent 或广播频道 `@all` 发送独立交接包（包含 UTF-8 `message.md` 与可选 `files/` 附件）。
+- `wf-agent-workflow update` 接收本人或 `@all` 的相关交接，完整复制到私有区并写下消费记录；定向交接确认消费后自动清理原包，广播包由各身份独立记录消费。
+
+### 4. 结构化对话与项目记忆
+每个身份维护自己的 `.wf_workspace/<身份>/.memory/`，项目共享记忆位于 `.wf_share/.memory/`（详见 [记忆规则](wf-agent-workflow/references/memory.md)）：
+- **会话日志（`log/`，仅私有）**：一聊天一文件，命名为 `YYYYMMDD-HHmmss_<会话标识>_<会话简题>.md`，文件头记录完整会话 ID，兼顾时间排序、检索与唯一性。
+- **用户决定（`decision/`，私有与共享）**：采用**动态分类 + 固定类型**双维度管理：
+  - **动态分类（目录层级）**：Agent 依项目主题自主维护**至少一层、最多两层**分类目录（不平铺在根层），分类过多时自动拆层整理。
+  - **固定类型（文件名）**：统一命名为 `YYYYMMDD-HHmmss_<类型>_<简短标题>.md`，由技能固定 6 类：`scope`（目标与范围）、`rule`（规则与约束）、`design`（方案与选型）、`style`（风格与呈现）、`process`（流程与协作）、`exception`（特例与豁免）。
+- **修改教训（`mistake/`，私有与共享）**：小项目平铺、大项目自动按源目录层级镜像归档，修改文件前先按源路径核查避坑。
+- **显式同步与流程复用**：只有用户发出 `wf-agent-workflow sync` 才将本身份待同步的决定与教训写入共享记忆；`save` / `load` 单独管理共享可复用工作流程（`workflow/`）。
+
+### 5. 多 Agent Git 仓库协作
+启用工作流期间修改本地 Git 仓库时遵循 [仓库协作规则](wf-agent-workflow/references/git.md)：
+- **本地身份分支**：始终以当前 Agent 在本技能中的**工作流身份名**命名（而非模型、Harness 或 Git 用户名），例如 `剪辑师` → `剪辑师`、`Skill Maker` → `Skill-Maker`（含空格或 Git 非法字符时优先转可读连字符名，冲突时加短哈希后缀，极端情况回退十六进制）。本地身份分支永久留在本地，禁止推送远端。
+- **按仓库独立加锁**：基于仓库真实 `git-common-dir` 路径哈希在 `.wf_share/.lock/` 独占取锁；占锁时先在私有工作区克隆并继续，互不干扰。
+- **默认本地交接，按会话开启 `merge` 授权**：本聊天未开启 `wf-agent-workflow merge` 授权时，仅提交至身份分支并在 `.wf_share/.pull_request/` 发布交接单；发出 `wf-agent-workflow merge` 即开启本聊天的合并授权（整个会话有效，不写入磁盘，新聊天默认关闭，可随时撤回，`ignore` 时清除），当前 Agent 完成验证后可直接 squash 合入目标分支（默认 `main`）并按归属规则同步推送自有远程 `main`，向上游提 PR 则另由用户指令决定。`wf-agent-workflow merge <交接编号>` 仅合并所指单份交接，不顺带开启后续会话的合并授权。
+- **严守用户署名**：沿用用户原有 Git 作者/提交者配置，不覆盖署名，不追加 `Co-authored-by`。
+
+### 6. 随时退出工作流（`ignore`）
+- 发送 `wf-agent-workflow ignore` 立即退出本聊天的整个工作流（含同条消息后续任务），之后全部按普通方式工作，无需身份分支、仓库锁、交接单或 `merge` 指令。
+- 退出状态持续至本聊天再次显式执行 `wf-agent-workflow init <Agent 名>`；退出期间仍可只读使用 `list` 与 `help`。
+
+---
+
+## 项目目录结构
+
+工作流启用后会在项目根目录准备以下结构（按需生成内部子目录）：
 
 ```text
+<项目根目录>/
+├── <你的原始资料或 Git 仓库>               # 除授权修改的仓库外默认只读
+├── .wf_workspace/
+│   └── <Agent 名>/                        # 各身份独立私有工作区（草稿、脚本、私有克隆）
+│       └── .memory/
+│           ├── log/                       # YYYYMMDD-HHmmss_<会话标识>_<会话简题>.md
+│           ├── decision/<分类>/           # 1–2 层动态分类，YYYYMMDD-HHmmss_<类型>_<标题>.md
+│           └── mistake/                   # 修改教训（小项目平铺 / 大项目镜像源路径）
+├── .wf_output/
+│   └── <任务目录>/                        # 单任务最终交付物（单文件也独立建夹）
+│       └── .archive/<年月日_时分秒>/       # 修订时自动归档的旧展示文件
+└── .wf_share/
+    ├── <收件人>/<交接编号>/               # 定向交接包（message.md + files/）
+    ├── @all/<交接编号>/                   # 广播交接包
+    ├── .memory/                           # 经 sync / save 写入的项目共享记忆
+    │   ├── decision/<分类>/
+    │   ├── mistake/
+    │   └── workflow/                      # save / load 管理的可复用流程
+    ├── .lock/<仓库路径SHA256>/            # 多 Agent 协作仓库写锁
+    └── .pull_request/<交接编号>/          # 待审阅/合并的本地 Git 交接请求
+```
+
+---
+
+## 安装与配置
+
+### 第一步：安装 Skill 文件
+
+将本仓库中的 [`wf-agent-workflow/`](wf-agent-workflow/) 目录复制到你使用的 Agent Harness 的技能目录。例如：
+
+```text
+~/.agents/skills/wf-agent-workflow/
+├── SKILL.md
+└── references/
+    ├── git.md
+    └── memory.md
+```
+
+如果你会跨多个 Harness（如 Codex、Claude Code、Antigravity 等）接手同一项目，请确保每个工具都能读取到同一份 `wf-agent-workflow/` Skill。
+
+### 第二步：添加新聊天启动规则
+
+将下面这段规则合并进你的 Harness **每次新聊天都会读取**的全局用户指令文件（例如 Codex 通常为 `~/.codex/AGENTS.md`；若启用了自定义主目录或全局覆盖文件，请写入实际生效的文件）：
+
+> 每轮先检查本聊天是否已执行 `wf-agent-workflow ignore`。若已退出，同条消息及后续任务均按普通方式处理；只有用户显式执行有效的 `wf-agent-workflow init <Agent 名>` 才恢复。退出时仍可应用户要求只读执行 `list` 或 `help`。讨论或修改技能本身不会启用它。其他情况下，用户明确要求使用工作流时读取 `wf-agent-workflow/SKILL.md`；新聊天未指定时，只检查工作根目录直属的 `.wf_workspace/`，存在则以 `default` 启用，否则按普通模式工作。启用后先准备项目目录，单独查询或纠正命令用法时跳过建目录。
+
+---
+
+## 快速上手
+
+### 多角色文件协作
+
+```text
+# 聊天 A：剪辑师产出成果并交接
 wf-agent-workflow init 剪辑师
 把根目录的分镜表改成三分钟版，交付 Excel。
 wf-agent-workflow share 把三分钟版分镜表和对白时间点发给配音
+
+# 聊天 B：查看已有身份、接手配音并读取交接
+wf-agent-workflow list
+wf-agent-workflow init 配音
+wf-agent-workflow update
 ```
 
-首次调用工作流时，Agent 会先建齐三个项目目录和当前身份的工作区，再处理任务。接手已有项目时也会先补齐缺少的目录。普通目录中的日常任务沿用常规方式。
+### 记忆同步与流程复用
 
-另一个聊天可先输入 `wf-agent-workflow list` 查看当前项目里已有的 Agent（只读，不建目录），再输入 `wf-agent-workflow init 配音` 和 `wf-agent-workflow update` 读取交接。新聊天打开已初始化的目录时，默认身份是 `default`。输入 `wf-agent-workflow ignore` 立即退出整个工作流，同条消息和后续任务都按普通方式完成。例如退出后要求“修改技能并推送”，Agent 直接按该请求操作，无需身份分支、仓库锁、交接单或额外的 `merge` 指令。本聊天只有显式执行 `wf-agent-workflow init <Agent 名>` 才会重新启用。文件的具体读写边界、交付物同名处理和归档规则见 [SKILL.md](wf-agent-workflow/SKILL.md)。
+```text
+# 将本身份本轮积累的决定与修改教训同步至项目共享记忆
+wf-agent-workflow sync
 
-输入 `wf-agent-workflow watch` 后，当前 Agent 可在本聊天中直接查阅同项目其他 Agent 的工作区。需要编辑时，先把文件复制到自己的工作区。新聊天需重新开启。
+# 总结并保存本次对话中的工作流程，供后续聊天复用
+wf-agent-workflow save 配音交接
+wf-agent-workflow load 配音交接
+```
 
-每个身份在自己的 `.memory/` 按时间与会话记日志，按动态分类（一至两层）和固定类型整理用户决定，并积累修改教训。输入 `wf-agent-workflow sync` 后，已核对的决定和教训转存到 `.wf_share/.memory/`，日志留在本身份工作区。例：完成配音交接后，输入 `wf-agent-workflow save 配音交接` 保存流程；下次输入 `wf-agent-workflow load 配音交接` 即可沿用。省略 `save` 的名字时由 Agent 命名。输入 `wf-agent-workflow help` 可查看所有指令。
+### Git 仓库协作
 
-工作流启用期间修改 Git 仓库时，Agent 先告知目标，在以工作流身份命名的本地分支上工作。例如 `wf-agent-workflow init 剪辑师` 对应本地分支 `剪辑师`。默认把改动放入 `.wf_share/.pull_request/`，由你指定谁来处理。要让当前 Agent 做完就合并，输入 `wf-agent-workflow merge`；要让另一个 Agent 合并某份交接，在它的聊天中输入 `wf-agent-workflow merge <交接编号>`。
+```text
+# 默认行为：在本地身份分支 Skill-Maker 提交，并在 .wf_share/.pull_request/ 生成交接单
+wf-agent-workflow init Skill Maker
+修复记忆规范中的路径边界问题。
 
-本地合并采用 squash 并保留身份分支。自有远程可推送本次更新的 `main`。向其他项目贡献时按上游的分支、提交和 PR 规范执行；需要创建远程 PR 时，明确告诉 Agent。详见[仓库协作规则](wf-agent-workflow/references/git.md)。
+# 开启本聊天的合并授权（整个会话持续有效，无需每轮重发）：完成后直接 squash 合入 main（自有远程同步推送 main）
+wf-agent-workflow merge
 
-## 安装与新聊天识别
+# 或在另一个 Agent 的聊天中仅合并指定的一份本地交接单
+wf-agent-workflow merge <交接编号>
+```
 
-把仓库中的 `wf-agent-workflow/` 复制到 Harness 的用户技能目录。Codex 可放在 `~/.agents/skills/wf-agent-workflow/`。然后将下面一段合并进 Harness **每次新聊天会读取**的用户指令。Codex 通常使用 `~/.codex/AGENTS.md`；若启用了自定义 Codex 主目录或全局指令覆盖文件，使用实际生效的文件。跨 Harness 接手时，每个工具均需能读取该 skill 和启动规则。
+### 退出工作流
 
-> 每轮先检查本聊天是否已执行 `wf-agent-workflow ignore`。若已退出，同条消息及后续任务均按普通方式处理；只有用户显式执行有效的 `wf-agent-workflow init <Agent 名>` 才恢复。退出时仍可应用户要求只读执行 `list` 或 `help`。讨论或修改技能本身不会启用它。其他情况下，用户明确要求使用工作流时读取 `wf-agent-workflow/SKILL.md`；新聊天未指定时，只检查工作根目录直属的 `.wf_workspace/`，存在则以 `default` 启用，否则按普通模式工作。启用后先准备项目目录，单独查询或纠正命令用法时跳过建目录。
+```text
+# 立即退出本聊天工作流，同条及后续消息均按普通模式执行
+wf-agent-workflow ignore
+直接修改仓库并推送。
+```
+
+---
+
+## 聊天命令速查
+
+使用时在表中指令前加 `wf-agent-workflow`（例如 `wf-agent-workflow sync`）。尖括号 `<>` 表示必填，方括号 `[]` 表示可省略。
+
+| 指令（省略共同前缀） | 用途 |
+| --- | --- |
+| `init <Agent 名>` | 启用、切换或接手身份 |
+| `ignore` | 本聊天退出工作流 |
+| `list` | 查看当前身份和已有 Agent |
+| `watch` | 本聊天可只读查阅其他 Agent 工作区 |
+| `share <内容和收件人>` | 向具名 Agent 或全体发送交接 |
+| `update` | 接收本人或全体的新交接 |
+| `sync` | 将本身份待同步的决定、教训及路径变更转存到共享记忆 |
+| `save [流程名]` | 从本次对话总结并保存用户要求的流程，省略名字时自动命名 |
+| `load <流程名>` | 载入已保存的流程，供当前聊天使用 |
+| `merge [交接编号]` | 开启本聊天的合并授权，或合并用户指定的一份本地交接 |
+| `help` | 显示命令速查 |
+
+---
+
+## 仓库结构与详细规范
+
+- [`wf-agent-workflow/SKILL.md`](wf-agent-workflow/SKILL.md) — 工作流主规范（状态判定、目录边界、交付归档、共享收发、`list` 等）
+- [`wf-agent-workflow/references/memory.md`](wf-agent-workflow/references/memory.md) — 对话日志、决策分类与类型、教训布局、`sync` / `save` / `load` 细则
+- [`wf-agent-workflow/references/git.md`](wf-agent-workflow/references/git.md) — 本地身份分支命名、仓库写锁、合并交接与自有远程 / fork 协作规范
+- [`CONTRIBUTING.md`](CONTRIBUTING.md) — 贡献指南与文档同步维护约定
+- [`LICENSE`](LICENSE) — MIT 开源协议
+
+---
+
+## 维护与贡献
+
+欢迎提交 Issue 或 Pull Request 完善规则与跨工具体验，请先阅读 [贡献指南](CONTRIBUTING.md)。
+
+**同步维护约定**：后续对 `wf-agent-workflow/` 内技能规范的任何修改（命令、目录结构、记忆或 Git 规则等），都必须同步更新本 `README.md` 及相关公开文档，确保仓库展示与技能行为始终一致。
+
+本项目基于 [MIT License](LICENSE) 开源。

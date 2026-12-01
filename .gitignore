@@ -1,0 +1,14 @@
+# OS & editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+*.swo
+*.tmp
+
+# Local workflow runtime directories (if enabled inside this repo)
+.wf_workspace/
+.wf_output/
+.wf_share/

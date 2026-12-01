@@ -1,0 +1,28 @@
+# 贡献指南
+
+欢迎为 **WF Agent Workflow** 提交问题反馈、文档改进与规范完善。本项目是一份由 Agent 执行的纯文件协作 Skill，不依赖特定模型或终端 CLI。
+
+## 同步维护约定（重要）
+
+**凡修改 `wf-agent-workflow/` 下的技能规范（`SKILL.md`、`references/memory.md`、`references/git.md` 等），必须同步检查并更新仓库中的 `README.md` 及相关公开文档。**
+
+需要核对一致的项包括：
+- 聊天命令速查表与命令语义
+- 项目目录结构与文件命名规则（如日志、决定、教训、交付归档、仓库锁等）
+- 本地身份分支、合并授权与远程发布说明
+- 安装说明与新聊天启动规则片段
+- 文档间的相对路径链接
+
+## 设计原则
+
+- **精炼与分层披露**：`wf-agent-workflow/SKILL.md` 聚焦高频核心规则，专项细节下沉到 `wf-agent-workflow/references/`，避免提示词膨胀。
+- **跨 Harness、跨模型中立**：规则只依赖文件系统与常规 Git 能力，不绑定某一家模型、客户端或专有脚本。
+- **向前兼容已有项目**：调整目录布局或命名规范时，说明对既有 `.wf_workspace/`、`.wf_output/`、`.wf_share/` 项目的兼容或迁移方式。
+- **默认无侵入**：普通目录未初始化时不自动接管，且随时可通过 `wf-agent-workflow ignore` 彻底退出。
+
+## 提交与 Pull Request
+
+1. 提交信息请遵循 [Conventional Commits](https://www.conventionalcommits.org/zh-hans/v1.0.0/)（例如 `feat(memory): ...`、`fix(workflow): ...`、`docs(readme): ...`）。
+2. 每个 PR 尽量聚焦单一主题，在说明中写清改动原因、影响范围以及验证方式。
+3. 若你使用 `wf-agent-workflow` 本身参与本仓库协作，请按 [仓库协作规则](wf-agent-workflow/references/git.md) 在以工作流身份命名的本地分支上开发，切勿将本地身份分支推送到远端。
+4. 合并前请确认 PR 模板中的检查清单已全部完成。
