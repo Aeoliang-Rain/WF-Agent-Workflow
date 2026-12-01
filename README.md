@@ -18,7 +18,9 @@ wf-agent-workflow share 把三分钟版分镜表和对白时间点发给配音
 
 每个身份在自己的 `.memory/` 按聊天记日志，积累用户决定和修改教训。输入 `wf-agent-workflow sync` 后，已核对的决定和教训转存到 `.wf_share/.memory/`，日志留在本身份工作区。例：完成配音交接后，输入 `wf-agent-workflow save 配音交接` 保存流程；下次输入 `wf-agent-workflow load 配音交接` 即可沿用。省略 `save` 的名字时由 Agent 命名。输入 `wf-agent-workflow help` 可查看所有指令。
 
-修改 Git 仓库时，Agent 会先告知目标和分支。本地仓库按仓加锁，在 Agent 自己的分支上工作，持锁 squash 合入 `main` 并保留分支，遇到占锁会在自己的工作区克隆后先做。上游归你本人所有时，本地合并后只推送 `main`。其他远程仓库按上游约定从 fork 提 PR，分支留在 fork，由你另行安排其他 Agent 合并。提交和 PR 标题使用 Conventional Commits，Git 署名沿用你已有的姓名和邮箱。详见[仓库协作规则](wf-agent-workflow/references/git.md)。
+修改 Git 仓库时，Agent 先告知目标，在以工作流身份命名的本地分支上工作。例如 `wf-agent-workflow init 剪辑师` 对应本地分支 `剪辑师`。默认把改动放入 `.wf_share/.pull_request/`，由你指定谁来处理。要让当前 Agent 做完就合并，输入 `wf-agent-workflow merge`；要让另一个 Agent 合并某份交接，在它的聊天中输入 `wf-agent-workflow merge <交接编号>`。
+
+本地合并采用 squash 并保留身份分支。自有远程可推送本次更新的 `main`。向其他项目贡献时按上游的分支、提交和 PR 规范执行；需要创建远程 PR 时，明确告诉 Agent。详见[仓库协作规则](wf-agent-workflow/references/git.md)。
 
 ## 安装与新聊天识别
 
