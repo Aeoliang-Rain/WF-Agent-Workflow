@@ -17,7 +17,7 @@
 
 - **精炼与分层披露**：`wf-agent-workflow/SKILL.md` 聚焦高频核心规则，专项细节下沉到 `wf-agent-workflow/references/`，避免提示词膨胀。
 - **跨 Harness、跨模型中立**：规则只依赖文件系统与常规 Git 能力，不绑定某一家模型、客户端或专有脚本。
-- **向前兼容已有项目**：调整目录布局或命名规范时，说明对既有 `.wf_workspace/`、`.wf_output/`、`.wf_share/` 项目的兼容或迁移方式。
+- **向前兼容已有项目**：调整目录布局或命名规范时，说明对既有 `.wf_workspace/`、`.wf_output/`、`.wf_archive/`、`.wf_share/` 项目的兼容或迁移方式。
 - **默认无侵入**：普通目录未初始化时不自动接管，且随时可通过 `wf-agent-workflow ignore` 彻底退出。
 
 ## 提交与 Pull Request
