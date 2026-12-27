@@ -11,8 +11,8 @@ desktop.ini
 # Local workflow runtime directories (if enabled inside this repo)
 .wf_workspace/
 .wf_output/
-.wf_temp/
 
-# Keep unversioned project files out of Git
+# Keep format 1 and unversioned project files out of Git
+.wf_temp/
 .wf_archive/
 .wf_share/
