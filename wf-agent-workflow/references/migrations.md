@@ -5,7 +5,7 @@
 ```json
 {
   "workspaceFormat": 3,
-  "skillVersion": "1.2.1"
+  "skillVersion": "1.2.2"
 }
 ```
 
